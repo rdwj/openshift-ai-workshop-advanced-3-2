@@ -10,7 +10,7 @@ Hands-on lab content for the OpenShift AI 3.2 advanced administration workshop. 
 
 A UI-focused session covering dashboard administration, user/group access control, custom workbench images, storage management, workbench lifecycle, and telemetry.
 
-[Start Section 1](section-1-dashboard-admin.md)
+[Start Section 1](content/section-1-dashboard-admin.md)
 
 ### Section 2: Managing OpenShift AI -- Admin Tasks for Users, Resources, Accelerators, and Workloads
 
@@ -18,7 +18,7 @@ A UI-focused session covering dashboard administration, user/group access contro
 
 A CLI and YAML-focused session covering user/group management, custom images, dashboard application configuration, GPU accelerator verification, Kueue workload scheduling, and an overview of OIDC/backup/monitoring capabilities.
 
-[Start Section 2](section-2-admin-tasks.md)
+[Start Section 2](content/section-2-admin-tasks.md)
 
 ## Prerequisites
 
