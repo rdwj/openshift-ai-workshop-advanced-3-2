@@ -46,7 +46,7 @@ The `exercises/` directory contains YAML manifests referenced in the lab exercis
 To use these files, clone this repository to your workstation:
 
 ```bash
-git clone https://github.com/rdwj/openshift-ai-workshop-advanced-3-2.git
+git clone https://github.com/redhat-ai-americas/openshift-ai-workshop-advanced-3-2.git
 cd openshift-ai-workshop-advanced-3-2
 ```
 
