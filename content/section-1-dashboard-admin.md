@@ -24,9 +24,9 @@ Before diving into administrative tasks, take a few minutes to get familiar with
 
 Open the OpenShift web console (the URL typically looks like `https://console-openshift-console.apps.<cluster>.<domain>`). Log in as `admin1` / `wfcatalog`.
 
-**Switch to the Administrator perspective** using the dropdown in the upper-left corner. This is where platform-level management happens.
+> **Note:** In OpenShift 4.20, the console has a unified view -- there is no longer a separate Administrator/Developer perspective dropdown.
 
-**Explore the installed operators.** Navigate to **Operators > Installed Operators**. You should see several operators that were installed during cluster setup:
+**Explore the installed operators.** Navigate to **Ecosystem > Installed Operators**. You should see several operators that were installed during cluster setup:
 
 - **Node Feature Discovery** -- detects hardware features (GPUs, CPU flags) on nodes and labels them automatically
 - **NVIDIA GPU Operator** -- installs GPU drivers, device plugins, and monitoring on GPU-capable nodes
@@ -45,7 +45,7 @@ Click on **Red Hat OpenShift AI** to explore its components:
 > oc get nodes -l nvidia.com/gpu.present=true -o custom-columns='NAME:.metadata.name,GPU:.status.capacity.nvidia\.com/gpu'
 > ```
 
-**Check the ClusterPolicy.** Navigate to **Operators > Installed Operators > NVIDIA GPU Operator > ClusterPolicy**. Click on `gpu-cluster-policy`. Under the **Status** section, it should show `ready`. This confirms the GPU drivers, device plugin, and monitoring stack are all healthy.
+**Check the ClusterPolicy.** Navigate to **Ecosystem > Installed Operators > NVIDIA GPU Operator > ClusterPolicy**. Click on `gpu-cluster-policy`. Under the **Status** section, it should show `ready`. This confirms the GPU drivers, device plugin, and monitoring stack are all healthy.
 
 ### The OpenShift AI Dashboard
 
