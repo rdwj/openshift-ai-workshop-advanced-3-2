@@ -473,11 +473,12 @@ Under the **Workbenches** tab, click **Create workbench** and fill in:
 | Field | Value |
 |-------|-------|
 | **Name** | `sample-workbench` |
-| **Image selection** | Standard Data Science |
-| **Container size** | Small |
-| **Cluster storage** | Create new persistent storage (accept defaults) |
+| **Image selection** | Jupyter \| Data Science \| CPU \| Python 3.12 |
+| **Version selection** | 2025.2 (or latest available) |
+| **Hardware profile** | default-profile |
+| **Cluster storage** | Create new persistent storage (accept defaults — 20 GiB, RWO, mounted at `/opt/app-root/src/`) |
 
-Click **Create workbench**. Wait 1-2 minutes for the status to show **Running**. You can verify from the CLI:
+Leave everything else at defaults and click **Create workbench**. Wait 1-2 minutes for the status to show **Running**. You can verify from the CLI:
 
 ```bash
 oc get pods -n sample-project
