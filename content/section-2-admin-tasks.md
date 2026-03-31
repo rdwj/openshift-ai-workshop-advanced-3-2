@@ -116,7 +116,7 @@ By default, every authenticated OpenShift user gets access to the OpenShift AI d
    ```bash
    oc get odhdashboardconfig odh-dashboard-config \
      -n redhat-ods-applications \
-     -o jsonpath='{.spec.groupsConfig}' | python3 -m json.tool
+     -o jsonpath='{.spec.groupsConfig}' | jq .
    ```
 
    Expected output:
@@ -228,7 +228,7 @@ The OpenShift AI dashboard is highly customizable through the `OdhDashboardConfi
    # Check current state
    oc get odhdashboardconfig odh-dashboard-config \
      -n redhat-ods-applications \
-     -o jsonpath='{.spec.notebookController}' | python3 -m json.tool
+     -o jsonpath='{.spec.notebookController}' | jq .
    ```
 
 5. **Experiment with disabling an info panel.** For example, to hide the "Getting Started" info resources:
@@ -704,7 +704,7 @@ Now verify from the dashboard. A **Distributed workload metrics** section should
 
   ```bash
   oc get datasciencecluster default-dsc \
-    -o jsonpath='{.status.conditions}' | python3 -m json.tool
+    -o jsonpath='{.status.conditions}' | jq .
   ```
 
 - **ClusterQueue shows as inactive:** Ensure the ResourceFlavors referenced in the ClusterQueue actually exist. The names must match exactly.
@@ -783,7 +783,7 @@ This is an operational best practice to implement in production clusters. We do 
   ```bash
   # Example: check current DSCI observability settings (do not modify)
   oc get dsci default-dsci \
-    -o jsonpath='{.spec.monitoring}' | python3 -m json.tool
+    -o jsonpath='{.spec.monitoring}' | jq .
   ```
 
 - For audit logging, OpenShift's built-in node logs capture API server audit events:

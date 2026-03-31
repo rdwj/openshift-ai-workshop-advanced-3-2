@@ -7,7 +7,7 @@
 - Each student has their own OpenShift cluster with RHOAI 3.2 installed
 - Student is logged in as `admin1` (password: `wfcatalog`) for both the dashboard and `oc` CLI. This HTPasswd user was created by the setup playbook with cluster-admin privileges. We use `admin1` instead of `kubeadmin` because OpenShift maps `kubeadmin` to the internal identity `kube:admin`, and the colon in that name breaks group management commands like `oc adm groups add-users`.
 - A GPU node (g6e.4xlarge) is provisioned and the NVIDIA GPU Operator is running
-- The Section 1 prep playbook has been run, creating the `sample-project` namespace with a running `sample-workbench` Notebook
+- The Section 1 prep playbook has been run, creating the `sample-project` namespace
 - Student has both the OpenShift AI dashboard and the OpenShift web console open in browser tabs
 
 **Before beginning:** Confirm you can reach your OpenShift AI dashboard. Navigate to your cluster's URL and verify you see the dashboard landing page. If you see an authentication error, resolve it before proceeding -- everything in this section depends on dashboard access.
@@ -170,7 +170,7 @@ After saving, the dashboard should still be fully accessible to you because your
 To confirm the settings took effect, check the underlying configuration:
 
 ```bash
-oc get odhdashboardconfig odh-dashboard-config -n redhat-ods-applications -o jsonpath='{.spec.groupsConfig}' | python3 -m json.tool
+oc get odhdashboardconfig odh-dashboard-config -n redhat-ods-applications -o jsonpath='{.spec.groupsConfig}' | jq .
 ```
 
 Expected output (approximately):
@@ -246,7 +246,7 @@ From the CLI, examine the dashboard config:
 
 ```bash
 oc get odhdashboardconfig odh-dashboard-config -n redhat-ods-applications \
-  -o jsonpath='{.spec.dashboardConfig}' | python3 -m json.tool
+  -o jsonpath='{.spec.dashboardConfig}' | jq .
 ```
 
 Review the output. Note which features are enabled and disabled. Common fields include:
@@ -353,7 +353,7 @@ Connections are how workbenches access external resources like S3 buckets, datab
 
 **Step 1: View and adjust the default PVC size.**
 
-Navigate to **Settings > Cluster settings**. Scroll to the **PVC size** section (labeled **Notebook PVC size** or **Default PVC size**).
+Navigate to **Settings > Cluster settings > General settings**. Scroll to the **PVC size** section (labeled **Notebook PVC size** or **Default PVC size**).
 
 Note the current default value (should be 20 GiB). Change it to **25 GiB** using the input field.
 
@@ -378,7 +378,7 @@ Set the value back to **20 GiB** in the dashboard and save. This confirms you ca
 
 **Step 2: Explore storage class settings.**
 
-In **Settings > Cluster settings**, scroll to the **Storage classes** section. You should see the storage classes available on your cluster.
+In **Settings > Cluster settings > General settings**, scroll to the **Storage classes** section. You should see the storage classes available on your cluster.
 
 For an AWS-based cluster, you will likely see `gp3-csi` (or `gp2-csi`). Each storage class entry shows:
 
@@ -454,7 +454,7 @@ Return to **Settings > Environment setup > Connection types**. Find **Workshop D
 
 ### Background
 
-This topic brings together workbench lifecycle management and cluster-wide policies. The Section 1 prep playbook has already created a `sample-project` namespace with a running `sample-workbench` Notebook, giving you something concrete to manage.
+This topic brings together workbench lifecycle management and cluster-wide policies. You will create a workbench through the dashboard, then practice managing it as an admin.
 
 When a user with admin rights opens the dashboard, they can see workbenches across all projects, not just their own. This is critical for operations -- an admin may need to stop a runaway workbench consuming excessive GPU resources, or restart a workbench that has gotten into a bad state.
 
@@ -464,40 +464,30 @@ In Kubernetes, nodes can be "tainted" to repel pods that don't explicitly tolera
 
 ### Student Exercise: Manage Workbenches and Configure Cluster Policies
 
-**Step 1: Verify the sample workbench is running.**
+**Step 1: Create a workbench in sample-project.**
 
-From the CLI, confirm that the prep playbook's workbench is up:
+In the OpenShift AI dashboard, navigate to **Projects**. Click on **sample-project** (created by the prep playbook).
 
-```bash
-oc get notebooks -n sample-project
-```
+Under the **Workbenches** tab, click **Create workbench** and fill in:
 
-Expected output:
+| Field | Value |
+|-------|-------|
+| **Name** | `sample-workbench` |
+| **Image selection** | Standard Data Science |
+| **Container size** | Small |
+| **Cluster storage** | Create new persistent storage (accept defaults) |
 
-```
-NAME               AGE
-sample-workbench   ...
-```
-
-> **Note:** In RHOAI 3.2, the Notebook CRD does not include a `READY` printer column. You will see only `NAME` and `AGE` in the output. To check readiness, inspect the pod status instead.
-
-Also check the pod:
+Click **Create workbench**. Wait 1-2 minutes for the status to show **Running**. You can verify from the CLI:
 
 ```bash
-oc get pods -n sample-project -l app=sample-workbench
+oc get pods -n sample-project
 ```
 
 You should see a pod in `Running` status.
 
-**Step 2: Access the workbench administration view.**
+**Step 2: Explore the workbench administration view.**
 
-In the OpenShift AI dashboard, navigate to **Projects**. You should see **sample-project** in the project list. Click into it.
-
-Under the **Workbenches** tab, you should see **sample-workbench** with a green status indicator showing it is running.
-
-> **Note on "Deleted" image labels:** You may see the workbench image column display "Deleted" even though the workbench is running fine. This happens when the workbench was created with a direct image reference rather than through the dashboard's ImageStream system. The dashboard cannot match the image to a known ImageStream, so it reports it as "Deleted." The workbench is fully functional — this is a cosmetic label, not an error. In production, you may encounter this with workbenches created programmatically (via YAML or automation) that reference images by URL instead of by ImageStream tag.
-
-As a cluster admin, you have full control over this workbench even though it may have been created by a different user or automation.
+As a cluster admin, you have full control over all workbenches across all projects, not just your own. Under the **Workbenches** tab you should see **sample-workbench** with a green status indicator.
 
 **Step 3: Stop the sample workbench from the dashboard.**
 
@@ -508,7 +498,7 @@ The status should change from **Running** to **Stopped**. This may take 15-30 se
 Verify from the CLI:
 
 ```bash
-oc get pods -n sample-project -l app=sample-workbench
+oc get pods -n sample-project
 ```
 
 Expected output: No pods running (or a pod in `Terminating` state).
@@ -528,14 +518,14 @@ Click the toggle switch again to restart the workbench. Wait for the status to r
 Verify:
 
 ```bash
-oc get pods -n sample-project -l app=sample-workbench
+oc get pods -n sample-project
 ```
 
 Expected output: A pod in `Running` status with `1/1` containers ready.
 
 **Step 5: Configure idle workbench timeout.**
 
-Navigate to **Settings > Cluster settings**. Scroll to the **Stop idle notebooks** section (may also be labeled **Idle workbench timeout**).
+Navigate to **Settings > Cluster settings > General settings**. Scroll to the **Stop idle notebooks** section (may also be labeled **Idle workbench timeout**).
 
 Enable the idle timeout toggle and set the value to **30 minutes**. This means any workbench with no activity for 30 minutes will be automatically stopped.
 
@@ -561,7 +551,7 @@ oc get odhdashboardconfig odh-dashboard-config -n redhat-ods-applications \
 
 **Step 6: Add a toleration for GPU-tainted nodes.**
 
-Navigate to **Settings > Cluster settings**. Scroll to the **Tolerations** section (may be labeled **Notebook pod tolerations**).
+Navigate to **Settings > Cluster settings > General settings**. Scroll to the **Tolerations** section (may be labeled **Notebook pod tolerations**).
 
 Click **Add toleration** and enter:
 
@@ -579,18 +569,20 @@ Verify the setting:
 
 ```bash
 oc get odhdashboardconfig odh-dashboard-config -n redhat-ods-applications \
-  -o jsonpath='{.spec.notebookController.notebookTolerationSettings}' | python3 -m json.tool
+  -o jsonpath='{.spec.notebookController.notebookTolerationSettings}' | jq .
 ```
 
-> **Note:** If tolerations have not been configured yet, the jsonpath returns empty output, which causes `python3 -m json.tool` to fail with a parse error. This is harmless -- it just means no custom tolerations are set. You can omit the `| python3 -m json.tool` pipe to see the raw (possibly empty) output.
+> **Note:** If tolerations have not been configured yet, the jsonpath returns empty output. `jq` handles empty input gracefully and will simply output nothing. This is harmless -- it just means no custom tolerations are set.
 
 **Step 7: Verify the toleration in a running pod (optional).**
 
 If you want to confirm tolerations are applied to notebook pods, restart the sample workbench (stop and start it via the dashboard), then inspect the pod:
 
 ```bash
-oc get pod -n sample-project -l app=sample-workbench -o jsonpath='{.items[0].spec.tolerations}' | python3 -m json.tool
+oc get pod -n sample-project -o jsonpath='{.items[0].spec.tolerations}' | jq .
 ```
+
+> **Note:** This command requires the workbench to be running. If you stopped it in a previous step, restart it first.
 
 Look for the `nvidia.com/gpu` toleration in the output alongside the default Kubernetes tolerations.
 
@@ -599,7 +591,7 @@ Look for the `nvidia.com/gpu` toleration in the output alongside the default Kub
 - **Workbench stuck in "Starting" state:** This usually means the pod cannot pull the image or cannot schedule (resource constraints). Check pod events:
 
   ```bash
-  oc describe pod -n sample-project -l app=sample-workbench
+  oc describe pod -n sample-project
   ```
 
   Look at the **Events** section at the bottom for error messages about image pulls, resource limits, or scheduling failures.
@@ -608,13 +600,7 @@ Look for the `nvidia.com/gpu` toleration in the output alongside the default Kub
 
 - **Toleration not appearing on new pods:** Ensure you saved the changes in **Settings > Cluster settings**. The toleration is injected by the notebook controller at pod creation time, so only workbenches started after the change will have it. Pre-existing running workbenches must be restarted.
 
-- **sample-workbench not found:** If the prep playbook was not run or failed, you can manually create the workbench resources. The manifest is at `exercises/sample-workbench.yaml` in the workshop repository:
-
-  ```bash
-  oc apply -f exercises/sample-workbench.yaml
-  ```
-
-  Wait 2-3 minutes for the workbench pod to reach `Running` state.
+- **Workbench creation fails:** Ensure the `sample-project` namespace exists (`oc get namespace sample-project`). If it does not, the Section 1 prep playbook may not have run. Create it manually: `oc new-project sample-project`.
 
 ---
 
@@ -638,7 +624,7 @@ The main reason to know about this is compliance. Organizations with strict data
 
 **Step 1: View the current telemetry status.**
 
-Navigate to **Settings > Cluster settings**. Scroll to the **Usage data collection** section (may also be labeled **Allow collection of usage data**).
+Navigate to **Settings > Cluster settings > General settings**. Scroll to the **Usage data collection** section (may also be labeled **Allow collection of usage data**).
 
 Note whether the toggle is currently enabled or disabled. On a standard installation, it is enabled by default.
 
